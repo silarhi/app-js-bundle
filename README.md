@@ -50,6 +50,8 @@
 composer require silarhi/app-js-bundle
 ```
 
+Without Symfony Flex, enable the bundle:
+
 ```php
 // config/bundles.php
 return [
@@ -418,8 +420,9 @@ bin/console app-js:dump --check --strict
 ```
 
 `app-js:dump` runs `app-js:dump-enums`, `app-js:dump-constants` and `app-js:dump-forms` (when the form component is
-enabled), each one even when another fails, with the same options. `--check` fails when a file would change, without
-writing it, and lists those files; with `-v`, it shows their diff. `--strict` fails on the warnings of the forms.
+enabled), each one even when another fails. `--check` goes to each of them: it fails when a file would change, without
+writing it, and lists those files; with `-v`, it shows their diff. `--strict` only goes to `app-js:dump-forms`: it fails
+on the warnings of the forms.
 
 ## Form errors
 
