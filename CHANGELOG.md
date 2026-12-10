@@ -4,7 +4,7 @@ All notable changes to `silarhi/app-js-bundle` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-10
 
 ### Changed
 
@@ -178,7 +178,7 @@ Status]`, a JSDoc `@typedef` for `format: js`), and `#[EnumToJs(methods: ['label
 - A `format` option per dumper: `ts`, or `js` (`.js` enum modules, `.d.ts` form shapes for JSDoc).
 - `--check` on both commands, and `--strict` on `app-js:dump-forms`, for the CI.
 
-[1.0.0]: https://github.com/silarhi/app-js-bundle/compare/v0.11.3...HEAD
+[1.0.0]: https://github.com/silarhi/app-js-bundle/compare/v0.11.3...v1.0.0
 [0.11.3]: https://github.com/silarhi/app-js-bundle/compare/v0.11.2...v0.11.3
 [0.11.2]: https://github.com/silarhi/app-js-bundle/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/silarhi/app-js-bundle/compare/v0.11.0...v0.11.1
