@@ -25,16 +25,10 @@
             "matchManagers": [
                 "composer"
             ],
+            "matchDepTypes": [
+                "require-dev"
+            ],
             "rangeStrategy": "bump"
-        },
-        {
-            "matchManagers": [
-                "composer"
-            ],
-            "matchDepNames": [
-                "php"
-            ],
-            "enabled": false
         },
         {
             "description": "Symfony runtime requirements keep their minimal versions: never raise the lower bound, only widen for new majors",
@@ -48,6 +42,16 @@
                 "symfony/**"
             ],
             "rangeStrategy": "widen"
+        },
+        {
+            "description": "The PHP floor is a support decision, not a dependency update",
+            "matchManagers": [
+                "composer"
+            ],
+            "matchDepNames": [
+                "php"
+            ],
+            "enabled": false
         }
     ]
 }
