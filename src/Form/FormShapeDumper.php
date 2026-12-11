@@ -19,9 +19,10 @@ use function is_array;
 use function is_object;
 use function is_string;
 
-use LogicException;
 use Psr\Container\ContainerInterface;
 use ReflectionFunction;
+use Silarhi\AppJsBundle\Exception\FormBuildException;
+use Silarhi\AppJsBundle\Exception\FormShapeException;
 use Silarhi\AppJsBundle\Form\Extension\EntityWithoutChoicesTypeExtension;
 use Silarhi\AppJsBundle\Form\Shape\FormShapeBuilder;
 use Silarhi\AppJsBundle\Form\Shape\FormShapeRenderer;
@@ -99,7 +100,7 @@ final readonly class FormShapeDumper
             }
 
             if (!$shape instanceof ShapeNode) {
-                throw new LogicException(sprintf('The form type "%s" has no variant to build.', $formType));
+                throw new FormBuildException(sprintf('The form type "%s" has no variant to build.', $formType));
             }
 
             foreach ($config['optional'] ?? [] as $path) {
@@ -141,7 +142,7 @@ final readonly class FormShapeDumper
 
         $provider = $this->variantProviders->get($formType);
         if (!$provider instanceof FormVariantProviderInterface) {
-            throw new LogicException(sprintf('The variants of "%s" must come from a %s.', $formType, FormVariantProviderInterface::class));
+            throw new FormBuildException(sprintf('The variants of "%s" must come from a %s.', $formType, FormVariantProviderInterface::class));
         }
 
         return $provider->getVariants();
@@ -174,7 +175,7 @@ final readonly class FormShapeDumper
         try {
             return $this->formFactory->create($formType, $data, $options);
         } catch (Throwable $exception) {
-            throw new LogicException(sprintf('Unable to build the form "%s" (variant "%s"): %s', $formType, $variantName, $exception->getMessage()), 0, $exception);
+            throw new FormBuildException(sprintf('Unable to build the form "%s" (variant "%s"): %s', $formType, $variantName, $exception->getMessage()), 0, $exception);
         }
     }
 
@@ -215,8 +216,8 @@ final readonly class FormShapeDumper
     {
         try {
             return $shape->withOptional($path);
-        } catch (LogicException $exception) {
-            throw new LogicException(sprintf('The #[FormToJs] optional field "%s" of "%s" is in no build: %s', $path, $formType, $exception->getMessage()), 0, $exception);
+        } catch (FormShapeException $exception) {
+            throw new FormShapeException(sprintf('The #[FormToJs] optional field "%s" of "%s" is in no build: %s', $path, $formType, $exception->getMessage()), 0, $exception);
         }
     }
 
@@ -224,8 +225,8 @@ final readonly class FormShapeDumper
     {
         try {
             return $shape->merge($node);
-        } catch (LogicException $exception) {
-            throw new LogicException(sprintf('Unable to merge the variants of "%s": %s', $formType, $exception->getMessage()), 0, $exception);
+        } catch (FormShapeException $exception) {
+            throw new FormShapeException(sprintf('Unable to merge the variants of "%s": %s', $formType, $exception->getMessage()), 0, $exception);
         }
     }
 

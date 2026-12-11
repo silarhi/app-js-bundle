@@ -13,8 +13,6 @@ declare(strict_types=1);
 
 namespace Silarhi\AppJsBundle\DependencyInjection;
 
-use InvalidArgumentException;
-
 use function is_array;
 use function is_string;
 
@@ -22,6 +20,7 @@ use Override;
 use ReflectionClass;
 use Silarhi\AppJsBundle\Attribute\ConstantsToJs;
 use Silarhi\AppJsBundle\Constants\ConstantsCollector;
+use Silarhi\AppJsBundle\Exception\InvalidAttributeException;
 use Silarhi\AppJsBundle\Finder\MarkedClassFinder;
 
 use function sprintf;
@@ -81,7 +80,7 @@ final class ConstantsToJsPass implements CompilerPassInterface
             $class = $container->getParameterBag()->resolveValue($definition->getClass() ?? $id);
             $reflection = is_string($class) ? $container->getReflectionClass($class, false) : null;
             if (!$reflection instanceof ReflectionClass) {
-                throw new InvalidArgumentException(sprintf('#[ConstantsToJs] marks classes only, "%s" is not one.', is_string($class) ? $class : $id));
+                throw new InvalidAttributeException(sprintf('#[ConstantsToJs] marks classes only, "%s" is not one.', is_string($class) ? $class : $id));
             }
 
             $attributes = $tags[0] ?? [];

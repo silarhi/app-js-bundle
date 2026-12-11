@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Silarhi\AppJsBundle\Form\Shape;
 
-use LogicException;
+use Silarhi\AppJsBundle\Exception\FormShapeException;
 
 use function sprintf;
 
@@ -76,7 +76,7 @@ final readonly class ShapeNode
      * The same node, the field at the dot path read as optional: `sharedAccount`, `address.country`, `phones.{index}.fax`
      * for the item of a collection.
      *
-     * @throws LogicException when the path matches no field of the node
+     * @throws FormShapeException when the path matches no field of the node
      */
     public function withOptional(string $path): self
     {
@@ -89,7 +89,7 @@ final readonly class ShapeNode
         }
 
         if (ShapeKind::Form !== $this->kind || !isset($this->children[$name])) {
-            throw new LogicException(sprintf('No field "%s".', $name));
+            throw new FormShapeException(sprintf('No field "%s".', $name));
         }
 
         if (null === $rest) {
@@ -99,8 +99,8 @@ final readonly class ShapeNode
         $children = $this->children;
         try {
             $children[$name] = $children[$name]->withOptional($rest);
-        } catch (LogicException $exception) {
-            throw new LogicException(sprintf('In "%s": %s', $name, $exception->getMessage()), 0, $exception);
+        } catch (FormShapeException $exception) {
+            throw new FormShapeException(sprintf('In "%s": %s', $name, $exception->getMessage()), 0, $exception);
         }
 
         return new self(ShapeKind::Form, $children, $this->optional, formType: $this->formType);
@@ -143,12 +143,12 @@ final readonly class ShapeNode
     /**
      * The union of two builds of the same node: a child missing from either one becomes optional.
      *
-     * @throws LogicException when the two builds disagree on the kind of a node
+     * @throws FormShapeException when the two builds disagree on the kind of a node
      */
     public function merge(self $other, string $path = ''): self
     {
         if ($this->kind !== $other->kind) {
-            throw new LogicException(sprintf('The node "%s" is a %s in a build and a %s in another.', $path, strtolower($this->kind->name), strtolower($other->kind->name)));
+            throw new FormShapeException(sprintf('The node "%s" is a %s in a build and a %s in another.', $path, strtolower($this->kind->name), strtolower($other->kind->name)));
         }
 
         return match ($this->kind) {

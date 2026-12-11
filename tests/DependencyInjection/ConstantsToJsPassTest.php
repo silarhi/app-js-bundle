@@ -15,10 +15,11 @@ namespace Silarhi\AppJsBundle\Tests\DependencyInjection;
 
 use function dirname;
 
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Silarhi\AppJsBundle\DependencyInjection\ConstantsToJsPass;
+use Silarhi\AppJsBundle\Exception\DuplicateNameException;
+use Silarhi\AppJsBundle\Exception\InvalidAttributeException;
 use Silarhi\AppJsBundle\Tests\Fixtures\Constants\Format;
 use Silarhi\AppJsBundle\Tests\Fixtures\Constants\Internals;
 use Silarhi\AppJsBundle\Tests\Fixtures\Constants\SearchLimits;
@@ -93,7 +94,7 @@ final class ConstantsToJsPassTest extends TestCase
         $container = $this->createContainer();
         $container->register('app.missing', 'App\\Missing')->addTag(ConstantsToJsPass::TAG);
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(InvalidAttributeException::class);
         $this->expectExceptionMessage('#[ConstantsToJs] marks classes only, "App\\Missing" is not one.');
 
         (new ConstantsToJsPass())->process($container);
@@ -105,7 +106,7 @@ final class ConstantsToJsPassTest extends TestCase
         $container->register(Upload::class, Upload::class)->addTag(ConstantsToJsPass::TAG);
         $container->register(SearchLimits::class, SearchLimits::class)->addTag(ConstantsToJsPass::TAG, ['name' => 'Upload']);
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(DuplicateNameException::class);
         $this->expectExceptionMessage('both dump their constants as "Upload": give one a name.');
 
         (new ConstantsToJsPass())->process($container);

@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace Silarhi\AppJsBundle\Command;
 
-use LogicException;
 use Override;
+use Silarhi\AppJsBundle\Exception\MissingDependencyException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -44,7 +44,7 @@ final class DumpCommand extends Command
     #[Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $application = $this->getApplication() ?? throw new LogicException('The app-js:dump command needs its console application.');
+        $application = $this->getApplication() ?? throw new MissingDependencyException('The app-js:dump command needs its console application.');
 
         // Every dump runs, so a check reports all the files out of date at once
         $status = Command::SUCCESS;

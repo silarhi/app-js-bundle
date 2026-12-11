@@ -18,8 +18,8 @@ use DateTimeInterface;
 
 use function is_array;
 
-use LogicException;
 use Override;
+use Silarhi\AppJsBundle\Exception\MissingDependencyException;
 
 use function sprintf;
 
@@ -90,7 +90,7 @@ final class AppJsExtension extends AbstractExtension
             $value instanceof DateTimeInterface => $value->format(DateTimeInterface::ATOM),
             $value instanceof BackedEnum => $value->value,
             $value instanceof UnitEnum => $value->name,
-            $value instanceof TranslatableInterface => $value->trans($this->translator ?? throw new LogicException(sprintf('Unable to translate the "%s" parameter of load_page() without translator: install symfony/translation.', get_debug_type($value)))),
+            $value instanceof TranslatableInterface => $value->trans($this->translator ?? throw new MissingDependencyException(sprintf('Unable to translate the "%s" parameter of load_page() without translator: install symfony/translation.', get_debug_type($value)))),
             is_array($value) => array_map($this->normalizeParam(...), $value),
             default => $value,
         };

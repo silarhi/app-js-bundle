@@ -13,13 +13,13 @@ declare(strict_types=1);
 
 namespace Silarhi\AppJsBundle\DependencyInjection;
 
-use InvalidArgumentException;
-
 use function is_string;
 
 use Override;
 use ReflectionClass;
 use Silarhi\AppJsBundle\Attribute\FormToJs;
+use Silarhi\AppJsBundle\Exception\DuplicateNameException;
+use Silarhi\AppJsBundle\Exception\InvalidAttributeException;
 use Silarhi\AppJsBundle\Form\Variant\FormVariantProviderInterface;
 use Silarhi\AppJsBundle\Form\Variant\MatrixFormVariantProvider;
 
@@ -77,13 +77,13 @@ final class FormToJsPass implements CompilerPassInterface
             $formToJs = $attribute->newInstance();
             $name = $formToJs->name ?? preg_replace('/Type$/', '', $reflection->getShortName()) . 'Form';
             if (isset($formTypesByName[$name])) {
-                throw new InvalidArgumentException(sprintf('The form types "%s" and "%s" are both exposed as "%s": give one a name.', $formTypesByName[$name], $formType, $name));
+                throw new DuplicateNameException(sprintf('The form types "%s" and "%s" are both exposed as "%s": give one a name.', $formTypesByName[$name], $formType, $name));
             }
 
             $formTypesByName[$name] = $formType;
             foreach ($formToJs->optional as $path) {
                 if ('' === $path) {
-                    throw new InvalidArgumentException(sprintf('Invalid #[FormToJs] on "%s": the optional fields must be a list of non-empty paths.', $formType));
+                    throw new InvalidAttributeException(sprintf('Invalid #[FormToJs] on "%s": the optional fields must be a list of non-empty paths.', $formType));
                 }
             }
 
@@ -110,7 +110,7 @@ final class FormToJsPass implements CompilerPassInterface
         $variants = null;
         if (null !== $formToJs->variants) {
             if (!is_subclass_of($formToJs->variants, FormVariantProviderInterface::class)) {
-                throw new InvalidArgumentException(sprintf('The #[FormToJs] variants of "%s" must be the class of a %s, "%s" given.', $formType, FormVariantProviderInterface::class, $formToJs->variants));
+                throw new InvalidAttributeException(sprintf('The #[FormToJs] variants of "%s" must be the class of a %s, "%s" given.', $formType, FormVariantProviderInterface::class, $formToJs->variants));
             }
 
             // A provider outside the application's service resources is registered on the fly
@@ -127,8 +127,8 @@ final class FormToJsPass implements CompilerPassInterface
 
         try {
             MatrixFormVariantProvider::validate($formToJs->options, $formToJs->matrix);
-        } catch (InvalidArgumentException $exception) {
-            throw new InvalidArgumentException(sprintf('Invalid #[FormToJs] on "%s": %s', $formType, $exception->getMessage()), 0, $exception);
+        } catch (InvalidAttributeException $exception) {
+            throw new InvalidAttributeException(sprintf('Invalid #[FormToJs] on "%s": %s', $formType, $exception->getMessage()), 0, $exception);
         }
 
         $id = '.silarhi_app_js.form_variants.' . ContainerBuilder::hash($formType);

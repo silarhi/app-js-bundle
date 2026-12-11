@@ -13,9 +13,10 @@ declare(strict_types=1);
 
 namespace Silarhi\AppJsBundle\Enum;
 
-use InvalidArgumentException;
 use ReflectionClass;
 use Silarhi\AppJsBundle\Attribute\EnumToJs;
+use Silarhi\AppJsBundle\Exception\DuplicateNameException;
+use Silarhi\AppJsBundle\Exception\InvalidAttributeException;
 
 use function sprintf;
 
@@ -39,7 +40,8 @@ final class EnumCollector
      * @param ReflectionClass<object> $enum an enum
      * @param string|null             $name its module name, its short name by default
      *
-     * @throws InvalidArgumentException when another enum has the same name, or a dumped method cannot be called
+     * @throws DuplicateNameException    when another enum has the same name
+     * @throws InvalidAttributeException when a dumped method cannot be called
      */
     public function add(ReflectionClass $enum, ?string $name = null): void
     {
@@ -47,7 +49,7 @@ final class EnumCollector
         $class = $enum->getName();
         $name ??= $enum->getShortName();
         if (isset($this->enums[$name]) && $this->enums[$name] !== $class) {
-            throw new InvalidArgumentException(sprintf('The enums "%s" and "%s" are both dumped as "%s": give one a name.', $this->enums[$name], $class, $name));
+            throw new DuplicateNameException(sprintf('The enums "%s" and "%s" are both dumped as "%s": give one a name.', $this->enums[$name], $class, $name));
         }
 
         $this->enums[$name] = $class;
@@ -96,12 +98,12 @@ final class EnumCollector
         $methods = $attribute->newInstance()->methods;
         foreach ($methods as $method) {
             if (!$enum->hasMethod($method)) {
-                throw new InvalidArgumentException(sprintf('The #[EnumToJs] method "%s" of "%s" does not exist.', $method, $enum->getName()));
+                throw new InvalidAttributeException(sprintf('The #[EnumToJs] method "%s" of "%s" does not exist.', $method, $enum->getName()));
             }
 
             $reflectionMethod = $enum->getMethod($method);
             if (!$reflectionMethod->isPublic() || $reflectionMethod->isStatic() || $reflectionMethod->getNumberOfRequiredParameters() > 0) {
-                throw new InvalidArgumentException(sprintf('The #[EnumToJs] method "%s::%s()" must be public, not static, and take no required parameter.', $enum->getName(), $method));
+                throw new InvalidAttributeException(sprintf('The #[EnumToJs] method "%s::%s()" must be public, not static, and take no required parameter.', $enum->getName(), $method));
             }
         }
 

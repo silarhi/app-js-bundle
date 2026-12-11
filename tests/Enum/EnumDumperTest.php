@@ -13,10 +13,11 @@ declare(strict_types=1);
 
 namespace Silarhi\AppJsBundle\Tests\Enum;
 
-use InvalidArgumentException;
-use LogicException;
 use PHPUnit\Framework\TestCase;
 use Silarhi\AppJsBundle\Enum\EnumDumper;
+use Silarhi\AppJsBundle\Exception\DuplicateExportException;
+use Silarhi\AppJsBundle\Exception\InvalidAttributeException;
+use Silarhi\AppJsBundle\Exception\UnsupportedValueException;
 use Silarhi\AppJsBundle\Tests\Fixtures\Dumper\LongCase;
 use Silarhi\AppJsBundle\Tests\Fixtures\Enum\Kind;
 use Silarhi\AppJsBundle\Tests\Fixtures\Enum\Placeholder;
@@ -134,7 +135,7 @@ final class EnumDumperTest extends TestCase
 
     public function testRefusesAResultWithoutLiteral(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(UnsupportedValueException::class);
         $this->expectExceptionMessage('The result of ' . ObjectResultEnum::class . '::One->getOwner() cannot be dumped: a stdClass has no JavaScript literal.');
 
         (new EnumDumper(['Owner' => ObjectResultEnum::class], methods: ['Owner' => ['getOwner']]))->getFiles();
@@ -142,7 +143,7 @@ final class EnumDumperTest extends TestCase
 
     public function testRefusesAMethodWhoseExportIsTaken(): void
     {
-        $this->expectException(LogicException::class);
+        $this->expectException(DuplicateExportException::class);
         $this->expectExceptionMessage('Unable to dump the method "draftName()" of the enum "Taken": its export "DRAFT_NAME" is already taken.');
 
         (new EnumDumper(['Taken' => TakenExportEnum::class], methods: ['Taken' => ['draftName']]))->getFiles();
@@ -171,7 +172,7 @@ final class EnumDumperTest extends TestCase
 
     public function testRefusesTheDirectoriesOfAnEnumWithAMethodItCannotCall(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(InvalidAttributeException::class);
         $this->expectExceptionMessage('must be public, not static, and take no required parameter.');
 
         EnumDumper::fromDirectories([__DIR__ . '/../Fixtures/Invalid' => 'Silarhi\\AppJsBundle\\Tests\\Fixtures\\Invalid']);

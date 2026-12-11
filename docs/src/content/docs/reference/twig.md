@@ -24,12 +24,12 @@ without params. See [loading page modules](/guides/pages/).
 
 The params are encoded as JSON, at any depth, after these conversions:
 
-| Value                                          | Encoded as                                                              |
-| ---------------------------------------------- | ----------------------------------------------------------------------- |
-| a `FormView`                                   | its id (`vars.id`), for `formView()`                                    |
-| a `DateTimeInterface`                          | ISO 8601, `DateTimeInterface::ATOM` (`2026-11-26T10:30:00+01:00`)       |
-| a backed enum case                             | its value                                                               |
-| a unit enum case                               | its name                                                                |
-| a `TranslatableInterface` (`t('party.title')`) | translated in the current locale; a `LogicException` without translator |
+| Value                                          | Encoded as                                                                          |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
+| a `FormView`                                   | its id (`vars.id`), for `formView()`                                                |
+| a `DateTimeInterface`                          | ISO 8601, `DateTimeInterface::ATOM` (`2026-11-26T10:30:00+01:00`)                   |
+| a backed enum case                             | its value                                                                           |
+| a unit enum case                               | its name                                                                            |
+| a `TranslatableInterface` (`t('party.title')`) | translated in the current locale; a `MissingDependencyException` without translator |
 
 Slashes and Unicode characters are not escaped in the JSON.

@@ -18,10 +18,11 @@ use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\Persistence\ManagerRegistry;
-use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Silarhi\AppJsBundle\Exception\FormBuildException;
+use Silarhi\AppJsBundle\Exception\FormShapeException;
 use Silarhi\AppJsBundle\Form\FormShapeDumper;
 use Silarhi\AppJsBundle\Form\Variant\FormVariant;
 use Silarhi\AppJsBundle\Form\Variant\FormVariantProviderInterface;
@@ -86,7 +87,7 @@ final class FormShapeDumperTest extends TestCase
     {
         $dumper = $this->createDumper([ButtonsType::class => ['name' => 'ButtonsForm', 'dynamic' => true, 'optional' => ['title']]]);
 
-        $this->expectException(LogicException::class);
+        $this->expectException(FormShapeException::class);
         $this->expectExceptionMessage('The #[FormToJs] optional field "title" of "' . ButtonsType::class . '" is in no build: No field "title".');
 
         $dumper->dump();
@@ -238,7 +239,7 @@ final class FormShapeDumperTest extends TestCase
 
     public function testFailsOnAFormThatCannotBeBuilt(): void
     {
-        $this->expectException(LogicException::class);
+        $this->expectException(FormBuildException::class);
         $this->expectExceptionMessageMatches('/^Unable to build the form "' . preg_quote(RequiredOptionType::class, '/') . '" \\(variant "default"\\): .*The required option "issuer" is missing\\.$/');
 
         $this->createDumper([RequiredOptionType::class => ['name' => 'RequiredOptionForm', 'dynamic' => true]])->dump();
@@ -246,7 +247,7 @@ final class FormShapeDumperTest extends TestCase
 
     public function testFailsOnVariantsThatDisagree(): void
     {
-        $this->expectException(LogicException::class);
+        $this->expectException(FormShapeException::class);
         $this->expectExceptionMessage('Unable to merge the variants of "' . SwitchingType::class . '": The node "address" is a field in a build and a form in another.');
 
         $this->createDumper(
@@ -257,7 +258,7 @@ final class FormShapeDumperTest extends TestCase
 
     public function testFailsWithoutVariant(): void
     {
-        $this->expectException(LogicException::class);
+        $this->expectException(FormBuildException::class);
         $this->expectExceptionMessage('The form type "' . SwitchingType::class . '" has no variant to build.');
 
         $this->createDumper([SwitchingType::class => ['name' => 'SwitchingForm', 'dynamic' => true]], [SwitchingType::class => []])->dump();
@@ -271,7 +272,7 @@ final class FormShapeDumperTest extends TestCase
             [SwitchingType::class => ['name' => 'SwitchingForm', 'dynamic' => true]],
         );
 
-        $this->expectException(LogicException::class);
+        $this->expectException(FormBuildException::class);
         $this->expectExceptionMessage('The variants of "' . SwitchingType::class . '" must come from a');
 
         $dumper->dump();

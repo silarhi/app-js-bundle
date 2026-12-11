@@ -17,6 +17,8 @@ use InvalidArgumentException;
 use ReflectionClass;
 use ReflectionClassConstant;
 use Silarhi\AppJsBundle\Attribute\ConstantsToJs;
+use Silarhi\AppJsBundle\Exception\DuplicateNameException;
+use Silarhi\AppJsBundle\Exception\UnsupportedValueException;
 use Silarhi\AppJsBundle\Finder\MarkedClassFinder;
 use Silarhi\AppJsBundle\Writer\Format;
 use Silarhi\AppJsBundle\Writer\Literal;
@@ -52,7 +54,7 @@ final readonly class ConstantsDumper
      *
      * @param array<string, string> $paths the directories, with their namespace prefix (`['/app/src/Model' => 'App\\Model']`)
      *
-     * @throws InvalidArgumentException when two classes have the same module name
+     * @throws DuplicateNameException when two classes have the same module name
      */
     public static function fromDirectories(array $paths, Format $format = Format::TypeScript): self
     {
@@ -72,6 +74,8 @@ final readonly class ConstantsDumper
 
     /**
      * @return array<string, string> the content of each file, by its path relative to the output directory
+     *
+     * @throws UnsupportedValueException when a constant has no JavaScript literal
      */
     public function getFiles(): array
     {
@@ -106,7 +110,7 @@ final readonly class ConstantsDumper
         try {
             return $prefix . Literal::render($constant->getValue(), strlen($prefix));
         } catch (InvalidArgumentException $exception) {
-            throw new InvalidArgumentException(sprintf('The constant %s::%s cannot be dumped: %s', $class, $constant->getName(), $exception->getMessage()), $exception->getCode(), previous: $exception);
+            throw new UnsupportedValueException(sprintf('The constant %s::%s cannot be dumped: %s', $class, $constant->getName(), $exception->getMessage()), $exception->getCode(), previous: $exception);
         }
     }
 }
