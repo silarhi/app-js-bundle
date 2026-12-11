@@ -31,6 +31,17 @@
             "rangeStrategy": "bump"
         },
         {
+            "description": "Optional integrations are tested against their minimal versions: never raise the lower bound, only widen for new majors",
+            "matchManagers": [
+                "composer"
+            ],
+            "matchPackageNames": [
+                "twig/twig",
+                "doctrine/orm"
+            ],
+            "rangeStrategy": "widen"
+        },
+        {
             "description": "Symfony runtime requirements keep their minimal versions: never raise the lower bound, only widen for new majors",
             "matchManagers": [
                 "composer"
