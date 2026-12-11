@@ -173,9 +173,10 @@ final class FormShapeDumperTest extends TestCase
      */
     public static function provideEmptyDataThatIsNoData(): iterable
     {
-        yield 'a constructor argument' => [['data_class' => NamedItem::class], 'Too few arguments'];
-        yield 'abstract' => [['data_class' => AbstractItem::class], 'Cannot instantiate abstract class'];
-        yield 'a failing empty_data' => [['empty_data' => static fn (): never => throw new RuntimeException('No client submitted')], 'No client submitted'];
+        // symfony/form 8.2.1+ names the constructor argument no field maps, older versions let PHP fail on the missing argument
+        yield 'a constructor argument' => [['data_class' => NamedItem::class], '/Too few arguments|no mapped field matches the "\$name" argument/'];
+        yield 'abstract' => [['data_class' => AbstractItem::class], '/Cannot instantiate abstract class/'];
+        yield 'a failing empty_data' => [['empty_data' => static fn (): never => throw new RuntimeException('No client submitted')], '/No client submitted/'];
         yield 'no data_class' => [['data_class' => null], null];
         yield 'not required' => [['required' => false], null];
         yield 'a value' => [['empty_data' => 'none'], null];
@@ -200,7 +201,7 @@ final class FormShapeDumperTest extends TestCase
         } else {
             self::assertCount(1, $dump->notices);
             self::assertStringStartsWith(DataClassType::class . ' (variant "0") is built without data: its empty data failed (', $dump->notices[0]);
-            self::assertStringContainsString($notice, $dump->notices[0]);
+            self::assertMatchesRegularExpression($notice, $dump->notices[0]);
         }
     }
 

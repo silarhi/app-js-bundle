@@ -140,7 +140,8 @@ final class BundleTest extends KernelTestCase
         // The lines of a note start with "!"
         $verbose = (string) preg_replace('/\s+(?:!\s+)?/', ' ', $this->executeCommand('app-js:dump-forms', [], verbosity: OutputInterface::VERBOSITY_VERBOSE)->getDisplay());
 
-        self::assertStringContainsString('CompanyType (variant "default") is built without data: its empty data failed (Too few arguments', $verbose);
+        // symfony/form 8.2.1+ names the constructor argument no field maps, older versions let PHP fail on the missing argument
+        self::assertMatchesRegularExpression('/CompanyType \(variant "default"\) is built without data: its empty data failed \((?:Too few arguments|Cannot create)/', $verbose);
         self::assertStringNotContainsString('is built without data', $this->executeCommand('app-js:dump-forms')->getDisplay());
     }
 
