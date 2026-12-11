@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace Silarhi\AppJsBundle\Tests\Form\Variant;
 
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Silarhi\AppJsBundle\Exception\InvalidAttributeException;
 use Silarhi\AppJsBundle\Form\Variant\FormVariant;
 use Silarhi\AppJsBundle\Form\Variant\FormVariantProviderInterface;
 use Silarhi\AppJsBundle\Form\Variant\MatrixFormVariantProvider;
@@ -102,7 +102,7 @@ final class MatrixFormVariantProviderTest extends TestCase
     #[DataProvider('invalidProvider')]
     public function testRefusesInvalidOptionsAndMatrices(array $options, array $matrix, string $message): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(InvalidAttributeException::class);
         $this->expectExceptionMessage($message);
 
         MatrixFormVariantProvider::validate($options, $matrix);

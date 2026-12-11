@@ -52,6 +52,7 @@ The classes live under `Silarhi\AppJsBundle\`. Those below are public API, to bu
 | `Http\FormViolationsResponse`               | The errors of a form as a `JsonResponse`, a 422 by default                                                                               |
 | `Form\Variant\FormVariantProviderInterface` | The variants of a form type, for `#[FormToJs(variants: …)]`                                                                              |
 | `Form\Variant\FormVariant`                  | One build of a form: its `options` and its `data`                                                                                        |
+| `Exception\AppJsExceptionInterface`         | Implemented by every exception of the bundle, listed in the [errors reference](/reference/errors/)                                       |
 
 `EnumDumper::fromDirectories()` and `ConstantsDumper::fromDirectories()` take the directories with their namespace
 prefix (`[__DIR__ . '/src/Enum' => 'App\\Enum']`) and load every file of them.

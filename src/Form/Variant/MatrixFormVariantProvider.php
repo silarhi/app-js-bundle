@@ -15,9 +15,6 @@ namespace Silarhi\AppJsBundle\Form\Variant;
 
 use function array_key_exists;
 use function count;
-
-use InvalidArgumentException;
-
 use function is_array;
 use function is_bool;
 use function is_scalar;
@@ -25,6 +22,7 @@ use function is_string;
 
 use Override;
 use ReflectionClass;
+use Silarhi\AppJsBundle\Exception\InvalidAttributeException;
 
 use function sprintf;
 
@@ -56,36 +54,36 @@ final readonly class MatrixFormVariantProvider implements FormVariantProviderInt
      * @param array<array-key, mixed> $options
      * @param array<array-key, mixed> $matrix
      *
-     * @throws InvalidArgumentException when an option has no name, an entry of the matrix is no list of values, an
-     *                                  option is both fixed and in the matrix, or the matrix has too many combinations
+     * @throws InvalidAttributeException when an option has no name, an entry of the matrix is no list of values, an
+     *                                   option is both fixed and in the matrix, or the matrix has too many combinations
      */
     public static function validate(array $options, array $matrix): void
     {
         foreach (array_keys($options) as $option) {
             if (!is_string($option)) {
-                throw new InvalidArgumentException(sprintf('The options must be keyed by their name, "%s" given.', $option));
+                throw new InvalidAttributeException(sprintf('The options must be keyed by their name, "%s" given.', $option));
             }
         }
 
         $combinations = 1;
         foreach ($matrix as $option => $values) {
             if (!is_string($option)) {
-                throw new InvalidArgumentException(sprintf('The matrix must be keyed by option names, "%s" given.', $option));
+                throw new InvalidAttributeException(sprintf('The matrix must be keyed by option names, "%s" given.', $option));
             }
 
             if (!is_array($values) || [] === $values || !array_is_list($values)) {
-                throw new InvalidArgumentException(sprintf('The option "%s" of the matrix must be a non-empty list of values, %s given.', $option, is_array($values) ? ([] === $values ? 'an empty array' : 'an array with keys') : '"' . get_debug_type($values) . '"'));
+                throw new InvalidAttributeException(sprintf('The option "%s" of the matrix must be a non-empty list of values, %s given.', $option, is_array($values) ? ([] === $values ? 'an empty array' : 'an array with keys') : '"' . get_debug_type($values) . '"'));
             }
 
             if (array_key_exists($option, $options)) {
-                throw new InvalidArgumentException(sprintf('The option "%s" is both in the options and in the matrix.', $option));
+                throw new InvalidAttributeException(sprintf('The option "%s" is both in the options and in the matrix.', $option));
             }
 
             $combinations *= count($values);
         }
 
         if ($combinations > self::MAX_COMBINATIONS) {
-            throw new InvalidArgumentException(sprintf('The matrix gives %d builds, more than %d: give the combinations that matter with a FormVariantProviderInterface.', $combinations, self::MAX_COMBINATIONS));
+            throw new InvalidAttributeException(sprintf('The matrix gives %d builds, more than %d: give the combinations that matter with a FormVariantProviderInterface.', $combinations, self::MAX_COMBINATIONS));
         }
     }
 

@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace Silarhi\AppJsBundle\Constants;
 
-use InvalidArgumentException;
 use ReflectionClass;
+use Silarhi\AppJsBundle\Exception\DuplicateNameException;
 
 use function sprintf;
 
@@ -33,13 +33,13 @@ final class ConstantsCollector
      * @param ReflectionClass<object> $class
      * @param string|null             $name  its module name, its short name by default
      *
-     * @throws InvalidArgumentException when another class has the same name
+     * @throws DuplicateNameException when another class has the same name
      */
     public function add(ReflectionClass $class, ?string $name = null): void
     {
         $name ??= $class->getShortName();
         if (isset($this->classes[$name]) && $this->classes[$name] !== $class->getName()) {
-            throw new InvalidArgumentException(sprintf('The classes "%s" and "%s" both dump their constants as "%s": give one a name.', $this->classes[$name], $class->getName(), $name));
+            throw new DuplicateNameException(sprintf('The classes "%s" and "%s" both dump their constants as "%s": give one a name.', $this->classes[$name], $class->getName(), $name));
         }
 
         $this->classes[$name] = $class->getName();

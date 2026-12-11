@@ -15,8 +15,8 @@ namespace Silarhi\AppJsBundle\Tests\Twig;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use LogicException;
 use PHPUnit\Framework\TestCase;
+use Silarhi\AppJsBundle\Exception\MissingDependencyException;
 use Silarhi\AppJsBundle\Tests\Fixtures\Enum\Kind;
 use Silarhi\AppJsBundle\Tests\Fixtures\Enum\Status;
 use Silarhi\AppJsBundle\Twig\AppJsExtension;
@@ -65,7 +65,7 @@ final class AppJsExtensionTest extends TestCase
 
     public function testNeedsATranslatorForATranslatableMessage(): void
     {
-        $this->expectException(LogicException::class);
+        $this->expectException(MissingDependencyException::class);
         $this->expectExceptionMessage('Unable to translate the "Symfony\\Component\\Translation\\TranslatableMessage" parameter of load_page() without translator');
 
         (new AppJsExtension())->loadPage('party', ['title' => new TranslatableMessage('party.title')]);

@@ -18,9 +18,12 @@ use InvalidArgumentException;
 
 use function is_int;
 
-use LogicException;
 use ReflectionMethod;
 use Silarhi\AppJsBundle\Attribute\EnumToJs;
+use Silarhi\AppJsBundle\Exception\DuplicateExportException;
+use Silarhi\AppJsBundle\Exception\DuplicateNameException;
+use Silarhi\AppJsBundle\Exception\InvalidAttributeException;
+use Silarhi\AppJsBundle\Exception\UnsupportedValueException;
 use Silarhi\AppJsBundle\Finder\MarkedClassFinder;
 use Silarhi\AppJsBundle\Writer\Format;
 use Silarhi\AppJsBundle\Writer\Literal;
@@ -70,7 +73,8 @@ final readonly class EnumDumper
      *
      * @param array<string, string> $paths the directories, with their namespace prefix (`['/app/src/Enum' => 'App\\Enum']`)
      *
-     * @throws InvalidArgumentException when two enums have the same module name, or a dumped method cannot be called
+     * @throws DuplicateNameException    when two enums have the same module name
+     * @throws InvalidAttributeException when a dumped method cannot be called
      */
     public static function fromDirectories(array $paths, Format $format = Format::TypeScript): self
     {
@@ -92,6 +96,9 @@ final readonly class EnumDumper
 
     /**
      * @return array<string, string> the content of each file, by its path relative to the output directory
+     *
+     * @throws DuplicateExportException  when the export of a dumped method is already taken
+     * @throws UnsupportedValueException when the result of a dumped method has no JavaScript literal
      */
     public function getFiles(): array
     {
@@ -135,7 +142,7 @@ final readonly class EnumDumper
         foreach ($methods as $method) {
             $constant = u($method)->snake()->upper()->toString();
             if (isset($exports[$constant]) || $constant === $name || $constant === $type) {
-                throw new LogicException(sprintf('Unable to dump the method "%s()" of the enum "%s": its export "%s" is already taken.', $method, $name, $constant));
+                throw new DuplicateExportException(sprintf('Unable to dump the method "%s()" of the enum "%s": its export "%s" is already taken.', $method, $name, $constant));
             }
 
             $exports[$constant] = $method;
@@ -183,7 +190,7 @@ final readonly class EnumDumper
                 // An object written by hand, never a list: its keys are the case values, 0 and 1 included
                 $results[] = sprintf('    %s: %s,', $key, Literal::render((new ReflectionMethod($case, $method))->invoke($case), strlen($key) + 6, 1));
             } catch (InvalidArgumentException $exception) {
-                throw new InvalidArgumentException(sprintf('The result of %s::%s->%s() cannot be dumped: %s', $case::class, $case->name, $method, $exception->getMessage()), $exception->getCode(), $exception);
+                throw new UnsupportedValueException(sprintf('The result of %s::%s->%s() cannot be dumped: %s', $case::class, $case->name, $method, $exception->getMessage()), $exception->getCode(), $exception);
             }
         }
 

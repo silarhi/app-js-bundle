@@ -15,11 +15,12 @@ namespace Silarhi\AppJsBundle\Tests\DependencyInjection;
 
 use function dirname;
 
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Silarhi\AppJsBundle\DependencyInjection\EnumToJsPass;
+use Silarhi\AppJsBundle\Exception\DuplicateNameException;
+use Silarhi\AppJsBundle\Exception\InvalidAttributeException;
 use Silarhi\AppJsBundle\Tests\Fixtures\Enum\Internal;
 use Silarhi\AppJsBundle\Tests\Fixtures\Enum\Kind;
 use Silarhi\AppJsBundle\Tests\Fixtures\Enum\Placeholder;
@@ -73,7 +74,7 @@ final class EnumToJsPassTest extends TestCase
         $container = $this->createContainer();
         $container->register($enum, $enum)->addTag(EnumToJsPass::TAG);
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(InvalidAttributeException::class);
         $this->expectExceptionMessage($message);
 
         (new EnumToJsPass())->process($container);
@@ -135,7 +136,7 @@ final class EnumToJsPassTest extends TestCase
         $container = $this->createContainer();
         $container->register(NotAnEnum::class, NotAnEnum::class)->addTag(EnumToJsPass::TAG);
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(InvalidAttributeException::class);
         $this->expectExceptionMessage('#[EnumToJs] marks enums only, "' . NotAnEnum::class . '" is not one.');
 
         (new EnumToJsPass())->process($container);
@@ -147,7 +148,7 @@ final class EnumToJsPassTest extends TestCase
         $container->register(Status::class, Status::class)->addTag(EnumToJsPass::TAG);
         $container->register(VatRate::class, VatRate::class)->addTag(EnumToJsPass::TAG, ['name' => 'Status']);
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(DuplicateNameException::class);
         $this->expectExceptionMessage('are both dumped as "Status": give one a name.');
 
         (new EnumToJsPass())->process($container);

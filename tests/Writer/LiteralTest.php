@@ -18,7 +18,9 @@ use const NAN;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Silarhi\AppJsBundle\Exception\UnsupportedValueException;
 use Silarhi\AppJsBundle\Writer\Literal;
+use stdClass;
 
 final class LiteralTest extends TestCase
 {
@@ -44,5 +46,13 @@ final class LiteralTest extends TestCase
     public function testRendersTheFloatsOfAnArray(): void
     {
         self::assertSame('Object.freeze([1.5, Infinity, NaN])', Literal::render([1.5, INF, NAN]));
+    }
+
+    public function testRefusesAValueWithoutLiteral(): void
+    {
+        $this->expectException(UnsupportedValueException::class);
+        $this->expectExceptionMessage('a stdClass has no JavaScript literal.');
+
+        Literal::render(new stdClass());
     }
 }

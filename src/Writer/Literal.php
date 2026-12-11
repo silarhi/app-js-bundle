@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Silarhi\AppJsBundle\Writer;
 
 use BackedEnum;
-use InvalidArgumentException;
 
 use function is_array;
 use function is_bool;
@@ -23,6 +22,8 @@ use function is_int;
 use function is_string;
 
 use const JSON_THROW_ON_ERROR;
+
+use Silarhi\AppJsBundle\Exception\UnsupportedValueException;
 
 use function sprintf;
 use function strlen;
@@ -45,7 +46,7 @@ final class Literal
      * @param int $column where the literal starts on its line, to keep an array within the line width
      * @param int $depth  the indentation level of the line the literal starts on
      *
-     * @throws InvalidArgumentException when the value has no JavaScript literal
+     * @throws UnsupportedValueException when the value has no JavaScript literal
      */
     public static function render(mixed $value, int $column = 0, int $depth = 0): string
     {
@@ -60,7 +61,7 @@ final class Literal
             // The page translates it: its parameters are the page's business
             $value instanceof TranslatableMessage => TypeScript::quote($value->getMessage()),
             is_array($value) => self::renderArray($value, $column, $depth),
-            default => throw new InvalidArgumentException(sprintf('a %s has no JavaScript literal.', get_debug_type($value))),
+            default => throw new UnsupportedValueException(sprintf('a %s has no JavaScript literal.', get_debug_type($value))),
         };
     }
 

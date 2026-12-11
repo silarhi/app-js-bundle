@@ -13,10 +13,10 @@ declare(strict_types=1);
 
 namespace Silarhi\AppJsBundle\Tests\Constants;
 
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 use Silarhi\AppJsBundle\Constants\ConstantsDumper;
+use Silarhi\AppJsBundle\Exception\UnsupportedValueException;
 use Silarhi\AppJsBundle\Tests\Fixtures\ClosureConstants\Callbacks;
 use Silarhi\AppJsBundle\Tests\Fixtures\Constants\Format as FormatEnum;
 use Silarhi\AppJsBundle\Tests\Fixtures\Constants\Internals;
@@ -87,7 +87,7 @@ final class ConstantsDumperTest extends TestCase
     #[RequiresPhp('>= 8.5.0')]
     public function testRefusesAConstantWithoutJavaScriptLiteral(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(UnsupportedValueException::class);
         $this->expectExceptionMessage('The constant ' . Callbacks::class . '::NORMALIZE cannot be dumped: a Closure has no JavaScript literal.');
 
         (new ConstantsDumper(['Callbacks' => Callbacks::class]))->getFiles();

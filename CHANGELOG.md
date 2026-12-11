@@ -4,6 +4,17 @@ All notable changes to `silarhi/app-js-bundle` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.0] - Unreleased
+
+### Added
+
+- `Silarhi\AppJsBundle\Exception\AppJsExceptionInterface`, implemented by every exception the bundle throws: catch it
+  to catch them all. The exceptions have their own classes: `DuplicateNameException`, `InvalidAttributeException` and
+  `UnsupportedValueException` extend `InvalidArgumentException`; `DuplicateExportException`, `FormBuildException`,
+  `FormShapeException` and `MissingDependencyException` extend `LogicException`. Each one extends the SPL exception
+  thrown in its place before, with the same message, so existing `catch` blocks still catch it. The
+  [errors reference](https://app-js-bundle.silarhi.dev/reference/errors/) lists them.
+
 ## [1.0.1] - 2026-12-11
 
 ### Added
@@ -186,6 +197,7 @@ Status]`, a JSDoc `@typedef` for `format: js`), and `#[EnumToJs(methods: ['label
 - A `format` option per dumper: `ts`, or `js` (`.js` enum modules, `.d.ts` form shapes for JSDoc).
 - `--check` on both commands, and `--strict` on `app-js:dump-forms`, for the CI.
 
+[1.1.0]: https://github.com/silarhi/app-js-bundle/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/silarhi/app-js-bundle/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/silarhi/app-js-bundle/compare/v0.11.3...v1.0.0
 [0.11.3]: https://github.com/silarhi/app-js-bundle/compare/v0.11.2...v0.11.3

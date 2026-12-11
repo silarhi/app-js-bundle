@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace Silarhi\AppJsBundle\Tests\Form\Shape;
 
-use LogicException;
 use PHPUnit\Framework\TestCase;
+use Silarhi\AppJsBundle\Exception\FormShapeException;
 use Silarhi\AppJsBundle\Form\Shape\ShapeNode;
 use Silarhi\AppJsBundle\Tests\Fixtures\Form\AddressType;
 use Silarhi\AppJsBundle\Tests\Fixtures\Form\PhoneType;
@@ -64,7 +64,7 @@ final class ShapeNodeTest extends TestCase
 
     public function testRefusesAPathMatchingNoField(): void
     {
-        $this->expectException(LogicException::class);
+        $this->expectException(FormShapeException::class);
         $this->expectExceptionMessage('In "address": No field "zip".');
 
         ShapeNode::form(['address' => ShapeNode::form(['street' => ShapeNode::field()])])->withOptional('address.zip');
@@ -123,7 +123,7 @@ final class ShapeNodeTest extends TestCase
 
     public function testRefusesNodesOfDifferentKinds(): void
     {
-        $this->expectException(LogicException::class);
+        $this->expectException(FormShapeException::class);
         $this->expectExceptionMessage('The node "address.city" is a field in a build and a form in another.');
 
         ShapeNode::form(['address' => ShapeNode::form(['city' => ShapeNode::field()])])

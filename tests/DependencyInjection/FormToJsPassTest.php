@@ -13,11 +13,13 @@ declare(strict_types=1);
 
 namespace Silarhi\AppJsBundle\Tests\DependencyInjection;
 
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Silarhi\AppJsBundle\DependencyInjection\FormToJsPass;
+use Silarhi\AppJsBundle\Exception\AppJsExceptionInterface;
+use Silarhi\AppJsBundle\Exception\DuplicateNameException;
+use Silarhi\AppJsBundle\Exception\InvalidAttributeException;
 use Silarhi\AppJsBundle\Form\Variant\MatrixFormVariantProvider;
 use Silarhi\AppJsBundle\Tests\Fixtures\Form\LeaseFormVariants;
 use Silarhi\AppJsBundle\Tests\Fixtures\Form\LeaseType;
@@ -101,26 +103,27 @@ final class FormToJsPassTest extends TestCase
     }
 
     /**
-     * @param list<class-string> $formTypes
+     * @param list<class-string>                    $formTypes
+     * @param class-string<AppJsExceptionInterface> $exception
      */
     #[DataProvider('invalidProvider')]
-    public function testRefusesInvalidAttributes(array $formTypes, string $message): void
+    public function testRefusesInvalidAttributes(array $formTypes, string $exception, string $message): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException($exception);
         $this->expectExceptionMessage($message);
 
         (new FormToJsPass())->process($this->createContainer($formTypes));
     }
 
     /**
-     * @return iterable<string, array{list<class-string>, string}>
+     * @return iterable<string, array{list<class-string>, class-string<AppJsExceptionInterface>, string}>
      */
     public static function invalidProvider(): iterable
     {
-        yield 'invalid matrix' => [[InvalidMatrixType::class], 'Invalid #[FormToJs] on "' . InvalidMatrixType::class . '": The option "with_siren" of the matrix must be a non-empty list of values, an empty array given.'];
-        yield 'not a provider' => [[NotAProviderType::class], 'must be the class of a'];
-        yield 'empty optional path' => [[InvalidOptionalType::class], 'Invalid #[FormToJs] on "' . InvalidOptionalType::class . '": the optional fields must be a list of non-empty paths.'];
-        yield 'same name' => [[UserType::class, DuplicateNameType::class], 'are both exposed as "UserForm": give one a name.'];
+        yield 'invalid matrix' => [[InvalidMatrixType::class], InvalidAttributeException::class, 'Invalid #[FormToJs] on "' . InvalidMatrixType::class . '": The option "with_siren" of the matrix must be a non-empty list of values, an empty array given.'];
+        yield 'not a provider' => [[NotAProviderType::class], InvalidAttributeException::class, 'must be the class of a'];
+        yield 'empty optional path' => [[InvalidOptionalType::class], InvalidAttributeException::class, 'Invalid #[FormToJs] on "' . InvalidOptionalType::class . '": the optional fields must be a list of non-empty paths.'];
+        yield 'same name' => [[UserType::class, DuplicateNameType::class], DuplicateNameException::class, 'are both exposed as "UserForm": give one a name.'];
     }
 
     /**

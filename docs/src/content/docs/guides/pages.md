@@ -55,7 +55,7 @@ export default definePage(({ form, startsAt, status, title }) => {
 })
 ```
 
-A translatable message needs the translator: without `symfony/translation`, `load_page()` throws a `LogicException`.
-Pass a translation key as a string instead when the page translates it itself.
+A translatable message needs the translator: without `symfony/translation`, `load_page()` throws a
+`MissingDependencyException`. Pass a translation key as a string instead when the page translates it itself.
 
 The [Twig reference](/reference/twig/) lists the conversions.

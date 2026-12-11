@@ -13,8 +13,6 @@ declare(strict_types=1);
 
 namespace Silarhi\AppJsBundle\DependencyInjection;
 
-use InvalidArgumentException;
-
 use function is_array;
 use function is_string;
 
@@ -22,6 +20,7 @@ use Override;
 use ReflectionClass;
 use Silarhi\AppJsBundle\Attribute\EnumToJs;
 use Silarhi\AppJsBundle\Enum\EnumCollector;
+use Silarhi\AppJsBundle\Exception\InvalidAttributeException;
 use Silarhi\AppJsBundle\Finder\MarkedClassFinder;
 
 use function sprintf;
@@ -84,7 +83,7 @@ final class EnumToJsPass implements CompilerPassInterface
             $class = $container->getParameterBag()->resolveValue($definition->getClass() ?? $id);
             $reflection = is_string($class) && enum_exists($class) ? $container->getReflectionClass($class, false) : null;
             if (!$reflection instanceof ReflectionClass) {
-                throw new InvalidArgumentException(sprintf('#[EnumToJs] marks enums only, "%s" is not one.', is_string($class) ? $class : $id));
+                throw new InvalidAttributeException(sprintf('#[EnumToJs] marks enums only, "%s" is not one.', is_string($class) ? $class : $id));
             }
 
             $attributes = $tags[0] ?? [];
