@@ -18,10 +18,11 @@
             "email": "dev@silarhi.fr"
         }
     ],
-    "homepage": "https://github.com/silarhi/app-js-bundle",
+    "homepage": "https://app-js-bundle.silarhi.dev",
     "support": {
         "issues": "https://github.com/silarhi/app-js-bundle/issues",
-        "source": "https://github.com/silarhi/app-js-bundle"
+        "source": "https://github.com/silarhi/app-js-bundle",
+        "docs": "https://app-js-bundle.silarhi.dev"
     },
     "require": {
         "php": ">=8.2",
@@ -94,6 +95,7 @@
     },
     "scripts": {
         "bump:tools": "@composer bump ergebnis/composer-normalize friendsofphp/php-cs-fixer phpstan/* phpunit/phpunit rector/rector",
-        "test": "phpunit"
+        "test": "phpunit",
+        "test:coverage": "phpunit"
     }
 }

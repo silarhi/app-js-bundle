@@ -1,0 +1,45 @@
+---
+title: App JS Bundle
+description: The PHP companion to @silarhi/app-js for Symfony, with the load_page() Twig function, PHP enums and constants dumped as TypeScript modules, and form shapes that check formView() paths when compiling.
+template: splash
+hero:
+    tagline: The PHP companion to @silarhi/app-js for Symfony. load_page(), PHP enums and constants as TypeScript modules, and form shapes that check formView() paths when compiling.
+    actions:
+        - text: Get started
+          link: /getting-started/installation/
+          icon: right-arrow
+        - text: View on GitHub
+          link: https://github.com/silarhi/app-js-bundle
+          icon: github
+          variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components'
+
+```bash
+composer require silarhi/app-js-bundle
+```
+
+<CardGrid>
+    <Card title="Page modules" icon="seti:twig">
+        `load_page()` renders the `data-page` attributes `@silarhi/app-js` reads, with forms, dates, enums and
+        translatable messages turned into what a page reads.
+    </Card>
+    <Card title="Enums" icon="list-format">
+        The PHP enums marked `#[EnumToJs]` as TypeScript or JavaScript modules: their values, their type, and the
+        results of their methods.
+    </Card>
+    <Card title="Constants" icon="seti:config">
+        The public constants of the classes marked `#[ConstantsToJs]`, so a limit lives in one place.
+    </Card>
+    <Card title="Form shapes" icon="pencil">
+        The shape of the form types marked `#[FormToJs]`, for `formView<Shape>()` to check form paths and choice values
+        when compiling.
+    </Card>
+    <Card title="Form errors" icon="warning">
+        `FormViolationsResponse`: the errors of a form keyed by the paths `formView()` reads.
+    </Card>
+    <Card title="Checked in CI" icon="approve-check">
+        `app-js:dump --check --strict` fails when a dumped file is out of date.
+    </Card>
+</CardGrid>

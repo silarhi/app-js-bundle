@@ -4,10 +4,14 @@
 /.husky export-ignore
 /.laminas-ci.json export-ignore
 /.php-cs-fixer.dist.php export-ignore
+/.prettierignore export-ignore
 /.prettierrc export-ignore
+/CLAUDE.md export-ignore
 /CONTRIBUTING.md export-ignore
+/docs export-ignore
 /package.json export-ignore
 /pnpm-lock.yaml export-ignore
+/pnpm-workspace.yaml export-ignore
 /phpstan.neon export-ignore
 /phpunit.xml.dist export-ignore
 /rector.php export-ignore

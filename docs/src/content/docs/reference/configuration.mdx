@@ -1,0 +1,106 @@
+---
+title: Configuration
+description: Every option of the silarhi_app_js configuration, with its type and default value.
+sidebar:
+    order: 1
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+The bundle reads its configuration under the `silarhi_app_js` key. Every option has a default: an application needs
+no file, except for `enums.paths` on Symfony 6.4 to 7.2.
+
+## Default configuration
+
+<Tabs syncKey="config">
+<TabItem label="YAML">
+
+```yaml
+# config/packages/silarhi_app_js.yaml
+silarhi_app_js:
+    enums:
+        output_dir: '%kernel.project_dir%/assets/js/enums' # owned by app-js:dump-enums: its other .ts files are removed
+        format: ts # or js
+        # Symfony 6.4 to 7.2 only: the directories scanned for #[EnumToJs] enums, with their namespace prefix
+        paths:
+            '%kernel.project_dir%/src/Enum': 'App\Enum'
+    constants:
+        output_dir: '%kernel.project_dir%/assets/js/constants' # owned by app-js:dump-constants
+        format: ts # or js
+        # The directories scanned for #[ConstantsToJs] classes no service resource loads, with their namespace prefix
+        paths:
+            '%kernel.project_dir%/src/Entity': 'App\Entity'
+    forms:
+        output_dir: '%kernel.project_dir%/assets/js/forms' # owned by app-js:dump-forms
+        format: ts # or js
+```
+
+</TabItem>
+<TabItem label="PHP">
+
+```php
+// config/packages/silarhi_app_js.php
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+
+return static function (ContainerConfigurator $container): void {
+    $container->extension('silarhi_app_js', [
+        'enums' => [
+            'output_dir' => '%kernel.project_dir%/assets/js/enums', // owned by app-js:dump-enums: its other .ts files are removed
+            'format' => 'ts', // or js
+            // Symfony 6.4 to 7.2 only: the directories scanned for #[EnumToJs] enums, with their namespace prefix
+            'paths' => [
+                '%kernel.project_dir%/src/Enum' => 'App\Enum',
+            ],
+        ],
+        'constants' => [
+            'output_dir' => '%kernel.project_dir%/assets/js/constants', // owned by app-js:dump-constants
+            'format' => 'ts', // or js
+            // The directories scanned for #[ConstantsToJs] classes no service resource loads, with their namespace prefix
+            'paths' => [
+                '%kernel.project_dir%/src/Entity' => 'App\Entity',
+            ],
+        ],
+        'forms' => [
+            'output_dir' => '%kernel.project_dir%/assets/js/forms', // owned by app-js:dump-forms
+            'format' => 'ts', // or js
+        ],
+    ]);
+};
+```
+
+</TabItem>
+</Tabs>
+
+The `paths` above are examples: both are empty by default. Run `php bin/console config:dump-reference silarhi_app_js`
+to print the reference of your installed version.
+
+An output directory belongs to its command: a dump writes the files that changed and removes the files with its
+extension that it no longer writes. Keep other files of that extension out of it.
+
+## `silarhi_app_js.enums`
+
+| Option       | Type                    | Default                                  | Description                                                                                                                                              |
+| ------------ | ----------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `output_dir` | `string`                | `'%kernel.project_dir%/assets/js/enums'` | The directory of the dumped enums, owned by `app-js:dump-enums`. Cannot be empty                                                                         |
+| `format`     | `'ts'` or `'js'`        | `'ts'`                                   | `ts`: `.ts` modules, `js`: `.js` modules (the same code, the type of the values as a JSDoc `@typedef`)                                                   |
+| `paths`      | `array<string, string>` | `[]`                                     | Symfony 6.4 to 7.2 only: the directories scanned for `#[EnumToJs]` enums, with their namespace prefix. Symfony 7.3+ finds them through autoconfiguration |
+
+## `silarhi_app_js.constants`
+
+| Option       | Type                    | Default                                      | Description                                                                                                                                                                                                           |
+| ------------ | ----------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `output_dir` | `string`                | `'%kernel.project_dir%/assets/js/constants'` | The directory of the dumped constants, owned by `app-js:dump-constants`. Cannot be empty                                                                                                                              |
+| `format`     | `'ts'` or `'js'`        | `'ts'`                                       | `ts`: `.ts` modules, `js`: `.js` modules (the same code)                                                                                                                                                              |
+| `paths`      | `array<string, string>` | `[]`                                         | The directories scanned for `#[ConstantsToJs]` classes, with their namespace prefix: for the classes no service resource loads (and the enums, on Symfony 6.4 to 7.2). The others are found through autoconfiguration |
+
+## `silarhi_app_js.forms`
+
+| Option       | Type             | Default                                  | Description                                                                            |
+| ------------ | ---------------- | ---------------------------------------- | -------------------------------------------------------------------------------------- |
+| `output_dir` | `string`         | `'%kernel.project_dir%/assets/js/forms'` | The directory of the dumped form shapes, owned by `app-js:dump-forms`. Cannot be empty |
+| `format`     | `'ts'` or `'js'` | `'ts'`                                   | `ts`: `.ts` files, `js`: `.d.ts` declarations for JSDoc (a shape is a type only)       |
+
+The form options do nothing without `symfony/form` and the form integration of the framework: the bundle then
+registers no `app-js:dump-forms`.
+
+A new file in a directory of `paths` rebuilds the container in debug mode.
