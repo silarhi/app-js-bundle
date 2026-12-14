@@ -71,6 +71,32 @@ tests/                  # PHPUnit tests mirroring src/ ("unit" suite); Command/S
 docs/                   # The documentation site (app-js-bundle.silarhi.dev), on @silarhi/docs-kit
 ```
 
+## Topic Rules
+
+Detailed conventions live in `.claude/rules/` and load automatically when a matching file is read. When planning or
+starting something new before opening such a file, read the rule first.
+
+| Rule                 | Covers                                                            | Loads with                                                               |
+| -------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `ci.md`              | Laminas CI matrix, extra checks, `CI passed`, docs workflow, pnpm | `.github`, `.laminas-ci.json`, `phpstan.neon`, `package.json`, …         |
+| `enums-constants.md` | Enum and constants discovery, the passes, `paths`                 | `src/Enum`, `src/Constants`, `src/Finder`, their passes and tests        |
+| `form-shapes.md`     | `FormToJsPass`, variants, one build per variant, merging          | `src/Form`, `FormToJsPass`, `tests/Form`, `tests/Fixtures/{Form,Dumper}` |
+| `writer-output.md`   | Biome-shaped output, `GeneratedFilesWriter`, `Literal`            | `src/Writer`, the dumpers, `FormShapeRenderer`, `tests/Writer`           |
+| `twig-load-page.md`  | `load_page()` encoding, translator, a new conversion              | `src/Twig`, `tests/Twig`, docs `reference/twig.md`                       |
+| `exceptions.md`      | Each exception, its SPL parent, when it is thrown                 | `src/Exception`, `tests/Exception`, docs `reference/errors.md`           |
+| `dependencies.md`    | Version ranges, Renovate, dev-only framework, floors              | `composer.json`, `renovate.json`, `tests/Functional`                     |
+| `documentation.md`   | Docs site vs README, CHANGELOG, a public API change               | `docs`, `README.md`, `CHANGELOG.md`                                      |
+
+Applies everywhere, even outside those paths:
+
+- **Exceptions**: never throw a bare SPL exception from `src/`; every exception implements
+  `Exception\AppJsExceptionInterface` (see `exceptions.md`).
+- **Docs**: a change is documented in `docs/`, never by growing the README; a public API change also updates the
+  PHPDoc, `CHANGELOG.md` (under the next release, never `[Unreleased]`) and this file or its rule (see
+  `documentation.md`).
+- **Dependencies**: the framework packages stay dev-only; a test needing them gets `#[Group('bundle')]` or goes in
+  `tests/Functional/` (see `dependencies.md`).
+
 ## Build & Test Commands
 
 ```bash
@@ -106,25 +132,6 @@ cd docs && pnpm install && pnpm build
 `tests/bootstrap.php` removes `var/cache`: a container compiled by a previous run would skip the bundle's extension
 and passes.
 
-## CI/CD
-
-- **Laminas CI Matrix Action** (`.github/workflows/continuous-integration.yml`, the same file in every SILARHI
-  package): PHPUnit on every PHP of the `composer.json` range with the lowest and the latest dependencies, PHPStan,
-  PHP CS Fixer. It runs on pull requests and pushes to `main` / `*.x`, not on tags.
-- `.laminas-ci.json`: `pcov`; no PHPUnit on 8.6 (no pcov there yet), its platform requirements ignored; additional
-  checks on the lowest PHP with the latest dependencies: "Composer validate & normalize", "PHPUnit without the bundle
-  dependencies" (removes `symfony/framework-bundle`, `symfony/twig-bundle`, `symfony/config`,
-  `symfony/dependency-injection`, `symfony/http-kernel`, checks they are gone, runs the `unit` suite without the
-  `bundle` group), and "PHPStan on the latest PHP" pinned to 8.5. Ignore a PHPStan error inline with
-  `@phpstan-ignore`, or in `phpstan.neon` with `reportUnmatched: false` when only one of the two runs reports it.
-- The `CI passed` job is the only required check of the `main` ruleset; coverage goes to the `badges` branch through
-  `silarhi/.github`'s `coverage-report.yml`.
-- `.github/workflows/docs.yml`: the reusable `silarhi/docs-kit` workflow builds `docs/` on pull requests touching it
-  or `CHANGELOG.md`, and deploys it to GitHub Pages from `main`.
-- pnpm is the package manager (root for the Git hooks, `docs/` for the site, each with its own lockfile and
-  `pnpm-workspace.yaml`): `packageManager` pins its version, `allowBuilds` lists the dependencies allowed to run
-  install scripts.
-
 ## Architecture Notes
 
 - **No framework at runtime.** Only `SilarhiAppJsBundle.php` and `DependencyInjection/` use the DI and Config
@@ -133,58 +140,8 @@ and passes.
   `FormViolationsResponse`) stays free of them and of the bundle class's constants. `fromDirectories()` on the two
   dumpers runs the same `MarkedClassFinder` + collector checks as the passes. The form shapes stay with the bundle:
   `FormShapeDumper` needs the form registry and the providers' locator.
-- **Enums and constants are found through autoconfiguration.** `loadExtension()` registers `#[EnumToJs]` and
-  `#[ConstantsToJs]` for autoconfiguration, which tags the definitions of the application's resources
-  (`silarhi_app_js.enum`, `silarhi_app_js.constants`). Symfony marks enums `container.excluded`, so the passes read
-  `getDefinitions()`, not `findTaggedServiceIds()`. Symfony 6.4 to 7.2 registers no enum: `enums.paths` (and
-  `constants.paths` for classes no resource loads) are scanned by the passes, which add a `DirectoryResource` per
-  directory so a new file rebuilds the container. The dumpers' `$enums` / `$classes` / `$methods` arguments are
-  `AbstractArgument`s the passes replace.
-- **Form types are found by their `form.type` tag.** `FormToJsPass` reads `#[FormToJs]` on each, names the interface
-  (`<Type minus "Type">Form`), validates `options` / `matrix` (`MatrixFormVariantProvider::validate()`) and `optional`,
-  registers a variant provider outside the application's resources on the fly (autowired), wraps it in a
-  `MatrixFormVariantProvider` when the attribute has options or a matrix, and passes them as a service locator. Without
-  FrameworkBundle's form integration (`form.factory`, `form.registry`), it removes the dumper and `app-js:dump-forms`.
-- **A form is built once per variant, and the shapes merged.** `FormShapeDumper` uses its own form factory (the
-  registry's extensions + `EntityWithoutChoicesTypeExtension`), so the application's entity fields keep their choices
-  while the dump never queries the database. Without data, a build gets the form's empty data, computed from the
-  resolved options on a bare `FormType` of the same `data_class` (neither `buildForm()` nor `PRE_SET_DATA` runs), and
-  only an object counts; a failing `empty_data` is a `-v` notice. CSRF is turned off. A field missing from a build
-  becomes optional; two builds giving different node kinds fail. `PRE_SET_DATA` listeners outside `Symfony\` with no
-  data build are a warning (`dynamic: false` silences it, `--strict` fails on it). An embedded type dumped too, with an
-  equal shape, becomes a reference to its interface.
-- **The output matches Biome.** `EnumDumper`, `Literal` and `FormShapeRenderer` write what Biome writes (120 columns,
-  single quotes, no semicolons, a long declaration broken after `=`), so a Biome hook on the dumped files never makes
-  `--check` fail. Floats use the shortest JSON notation, `INF` / `NAN` are `Infinity` / `NaN`.
-- **An output directory belongs to its dump.** `GeneratedFilesWriter` writes only the files that changed and removes
-  the files of its extension (`ts`, `js`, `d.ts`) the dump no longer returns; `getChanges()` is `--check`, `getDiff()`
-  (through `LineDiff`) the `-v` diff, written raw since a type argument looks like a console tag.
-- **`load_page()`** JSON-encodes the page ids as a list and the params as an object (`{}` when empty), with slashes and
-  Unicode unescaped, then escapes them for an HTML attribute. The translator is optional (`nullOnInvalid`): a
-  translatable param without it is a `MissingDependencyException`.
 - **Optional services** (`AppJsExtension`, the form dumper) are registered with `class_exists()` /
   `interface_exists()`, not `ContainerBuilder::willBeAvailable()`, which ignores the root package's dev dependencies.
-
-## Domain Exceptions
-
-Every exception the bundle throws implements `Exception\AppJsExceptionInterface` (extends `Throwable`), so an
-application catches them all with one type. Never throw a bare SPL exception from `src/`: throw one of these, or add a
-class. Each one extends the SPL exception thrown in its place before 1.1, with the same message, so the `catch` blocks
-written against 1.0 still catch it; a new throw site keeps the parent of the class it uses. Exceptions of Symfony or
-of the application's code (a form factory, an enum method) are wrapped only where they were before.
-
-| Exception                    | Extends                    | Thrown when                                                                                                                                                                                                                                            |
-| ---------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `DuplicateNameException`     | `InvalidArgumentException` | Container build or `fromDirectories()`: two enums, two classes of constants or two form types with the same module or interface name (`EnumCollector`, `ConstantsCollector`, `FormToJsPass`)                                                           |
-| `InvalidAttributeException`  | `InvalidArgumentException` | Container build or `fromDirectories()`: an `#[EnumToJs]` method the dump cannot call, an attribute on the wrong kind of class, invalid `#[FormToJs]` options, matrix (> 64 builds, `MatrixFormVariantProvider::validate()`), variants or optional path |
-| `UnsupportedValueException`  | `InvalidArgumentException` | Dump: a value without JavaScript literal (`Literal::render()`), wrapped with the constant or the enum method at fault                                                                                                                                  |
-| `DuplicateExportException`   | `LogicException`           | Dump: an enum method export already taken by the module, its value type or another method                                                                                                                                                              |
-| `FormBuildException`         | `LogicException`           | Dump: a form type without variant, variants from no `FormVariantProviderInterface`, a form the factory cannot build with a variant (wraps the factory's exception)                                                                                     |
-| `FormShapeException`         | `LogicException`           | Dump: variants that disagree on the kind of a node, an optional path in no build (`ShapeNode::merge()` / `withOptional()`, wrapped by `FormShapeDumper`)                                                                                               |
-| `MissingDependencyException` | `LogicException`           | `load_page()`: a translatable param without translator; `app-js:dump` without its console application                                                                                                                                                  |
-
-The docs list them in `docs/src/content/docs/reference/errors.md`, and `tests/Exception/ExceptionsTest.php` their
-parents: keep the three in sync.
 
 ## Coding Conventions
 
@@ -199,33 +156,6 @@ parents: keep the three in sync.
 - Enum cases in PascalCase (`TypeScript`, `JavaScript`)
 - Classes not meant for users carry `@internal`; the public API is listed in the docs' services reference
 
-### Dependency Constraints
-
-- **Wide ranges**: every `symfony/*` constraint covers `^6.4 || ^7.0 || ^8.0`, so the CI matrix tests from the lowest
-  to the latest supported versions. Renovate widens them, never raises their floor (`renovate.json`); the `php` floor
-  is never touched by Renovate.
-- **No framework at runtime**: `symfony/framework-bundle`, `dependency-injection`, `config` and `http-kernel` stay in
-  `require-dev` + `conflict` (< 6.4) + `suggest`. A test needing them gets `#[Group('bundle')]` or goes in
-  `tests/Functional/`.
-- **QA tools** (composer-normalize, php-cs-fixer, `phpstan/*`, phpunit, rector) are bumped with `composer bump:tools`.
-  `config.bump-after-update` is left out on purpose: `require-dev` holds integrations whose floors the lowest jobs test.
-- **Floors**: `twig/twig` is kept at 3.8+ by `conflict`. Check a floor change with
-  `composer update --prefer-lowest && vendor/bin/phpunit` on PHP 8.2.
-
-## Documentation
-
-**Document a change in `docs/`, never by growing the README.** The site (app-js-bundle.silarhi.dev) holds the guides
-and the reference: configuration (`reference/configuration.mdx`, YAML and PHP tabs), attributes, commands, Twig,
-services and classes, errors. `README.md` stays a landing page: touch its features list or quick start only when they
-change. Follow the docs-kit writing guide (`~/Sites/silarhi/docs-kit/site/src/content/docs/theme/writing.md`), and
-check that `cd docs && pnpm build` passes (it validates every internal link).
-
-For a public API change, also update this file (Repository Structure, Architecture Notes, Domain Exceptions), the
-PHPDoc blocks, and `CHANGELOG.md`: an entry under the next release, never a bare `[Unreleased]` section
-(`## [X.Y.Z] - Unreleased`, the next major for a BC break, with its `[X.Y.Z]: …/compare/vA.B.C...vX.Y.Z` link
-line), in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) sections. Skip dependency bumps, CI and tooling
-changes.
-
 ## Releases
 
 Follow the `silarhi-package-release` skill: the CHANGELOG section dated, a lightweight tag `vX.Y.Z` on `origin/main`
@@ -238,8 +168,5 @@ the docs site shows the new version once the CHANGELOG change reaches `main`.
   `fromDirectories()` when it needs no container), a command following `DumpEnumsCommand` (`--check`, `-v` diff), its
   name in `DumpCommand::COMMANDS`, a compiler pass replacing the dumper's `AbstractArgument`, an option node in
   `SilarhiAppJsBundle::configure()`, a guide and the reference pages in `docs/`.
-- **A new `load_page()` conversion**: a `match` arm in `AppJsExtension::normalizeParam()`, the table of
-  `docs/src/content/docs/reference/twig.md`.
-- **A new JavaScript value**: `Writer\Literal::render()`, used by the constants and the enum methods.
 - **Bundle configuration**: all options are defined in `SilarhiAppJsBundle::configure()` and wired in
   `SilarhiAppJsBundle::loadExtension()`.
