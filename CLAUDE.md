@@ -222,8 +222,9 @@ check that `cd docs && pnpm build` passes (it validates every internal link).
 
 For a public API change, also update this file (Repository Structure, Architecture Notes, Domain Exceptions), the
 PHPDoc blocks, and `CHANGELOG.md`: an entry under the next release, never a bare `[Unreleased]` section
-(`## [1.1.0] - Unreleased`, the next major for a BC break, with its `compare/v1.0.0...v1.1.0` link line), in
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) sections. Skip dependency bumps, CI and tooling changes.
+(`## [X.Y.Z] - Unreleased`, the next major for a BC break, with its `[X.Y.Z]: …/compare/vA.B.C...vX.Y.Z` link
+line), in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) sections. Skip dependency bumps, CI and tooling
+changes.
 
 ## Releases
 
